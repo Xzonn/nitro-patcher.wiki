@@ -62,6 +62,7 @@ MD5 不匹配时，结果状态为 `MD5_MISMATCH`，但工具仍会生成 ROM。
 
 ```json
 {
+  "id": "example-patch",
   "author": "补丁作者或汉化组",
   "name": "补丁名称",
   "homepage": "https://example.com/patch",
@@ -69,6 +70,9 @@ MD5 不匹配时，结果状态为 `MD5_MISMATCH`，但工具仍会生成 ROM。
   "isBeta": false
 }
 ```
+
+缺失或格式错误的字段会被忽略，其他格式正确的字段仍会返回。
+
 ## ZIP 格式和资源限制
 
 补丁包支持普通的单磁盘 ZIP，以及“存储”和 Deflate 两种压缩方式。以下格式不受支持：

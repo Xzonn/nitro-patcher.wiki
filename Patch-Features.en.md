@@ -62,6 +62,7 @@ The root can contain the following `metadata.json`:
 
 ```json
 {
+  "id": "example-patch",
   "author": "Patch author or localization team",
   "name": "Patch name",
   "homepage": "https://example.com/patch",
@@ -69,6 +70,9 @@ The root can contain the following `metadata.json`:
   "isBeta": false
 }
 ```
+
+Missing or incorrectly formatted fields are ignored; other valid fields are still returned.
+
 ## ZIP Format and Resource Limits
 
 Patch packages support regular single-disk ZIP archives with either Store or Deflate compression. The following formats are not supported:
@@ -79,4 +83,3 @@ Patch packages support regular single-disk ZIP archives with either Store or Def
 - Compression algorithms other than Deflate.
 
 The program also checks ZIP entry counts, declared sizes, actual uncompressed sizes, CRC32 values, and overlapping data regions, and limits the size of individual Xdelta windows and the final ROM. Damaged patch packages or packages that exceed these limits will result in an error.
-

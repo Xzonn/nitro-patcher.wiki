@@ -68,6 +68,7 @@ fedcba9876543210fedcba9876543210
 
 ```json
 {
+  "id": "example-patch",
   "author": "补丁作者或汉化组",
   "name": "补丁名称",
   "homepage": "https://example.com/patch",
@@ -76,7 +77,7 @@ fedcba9876543210fedcba9876543210
 }
 ```
 
-四个文本字段必须是字符串，`isBeta` 必须是布尔值。`metadata.json` 是可选文件。
+`id` 用于唯一标识补丁，同一补丁的不同版本应使用相同的 `id`。五个文本字段应为字符串，`isBeta` 应为布尔值。缺失或格式错误的字段会被单独忽略，不影响其他正确字段。`metadata.json` 是可选文件。
 
 ## 6. 打包
 

@@ -68,6 +68,7 @@ You can create `metadata.json` at the root of the patch directory:
 
 ```json
 {
+  "id": "example-patch",
   "author": "Patch author or localization team",
   "name": "Patch name",
   "homepage": "https://example.com/patch",
@@ -76,7 +77,7 @@ You can create `metadata.json` at the root of the patch directory:
 }
 ```
 
-The four text fields must be strings, and `isBeta` must be a boolean. `metadata.json` is optional.
+`id` uniquely identifies the patch. Different versions of the same patch should use the same `id`. The five text fields should be strings, and `isBeta` should be a boolean. Missing or incorrectly formatted fields are ignored individually without affecting other valid fields. `metadata.json` is optional.
 
 ## 6. Create the Archive
 
@@ -115,4 +116,3 @@ npx nitro-patcher --json original.nds patch.xzp test-output.nds
 Confirm that it returns `SUCCESS`, and record the input and output MD5 values.
 
 After confirming that everything is correct, you can publish the `.xzp` patch package and its documentation.
-
