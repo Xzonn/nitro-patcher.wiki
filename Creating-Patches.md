@@ -62,7 +62,7 @@ fedcba9876543210fedcba9876543210
 
 如果不提供 `md5.txt`，则不会对 ROM 的哈希值进行校验，因此公开发布的补丁通常应当提供它。
 
-## 5. 添加补丁信息
+## 5. 添加补丁元数据
 
 可以在补丁目录根部创建 `metadata.json`：
 
@@ -77,17 +77,22 @@ fedcba9876543210fedcba9876543210
 }
 ```
 
-`id` 用于唯一标识补丁，同一补丁的不同版本应使用相同的 `id`。五个文本字段应为字符串，`isBeta` 应为布尔值。缺失或格式错误的字段会被单独忽略，不影响其他正确字段。`metadata.json` 是可选文件。
+`id` 用于唯一标识补丁，同一补丁的不同版本应使用相同的 `id`。五个文本字段应为字符串，`isBeta` 应为布尔值。缺失或格式错误的元数据字段会被单独忽略，不影响其他正确字段。`metadata.json` 是可选文件。
 
-## 6. 打包
+## 6. 添加补丁说明
 
-把补丁目录中的内容压缩成普通 ZIP 文件。`md5.txt`、`metadata.json`、`data` 等项目必须直接位于压缩包根部，不能在外面再套一层 `patch` 目录。
+可以在补丁目录根部添加 UTF-8 编码的 `README.md` 或 `README.txt`。CLI 应用补丁后会显示该文件；`README.md` 会渲染为终端格式。两个文件同时存在时优先使用 `README.md`。
+
+## 7. 打包
+
+把补丁目录中的内容压缩成普通 ZIP 文件。`md5.txt`、`metadata.json`、`README.md`、`data` 等项目必须直接位于压缩包根部，不能在外面再套一层 `patch` 目录。
 
 正确：
 
 ```text
 patch.xzp
 ├── metadata.json
+├── README.md
 ├── md5.txt
 └── data/
     └── message/message.dat
@@ -99,13 +104,14 @@ patch.xzp
 patch.xzp
 └── patch/
     ├── metadata.json
+    ├── README.md
     ├── md5.txt
     └── data/
 ```
 
 补丁包可以使用 `.zip` 或 `.xzp` 扩展名。压缩格式应使用普通 ZIP 的“存储”或 Deflate；不要使用加密、分卷或 ZIP64。
 
-## 7. 验证补丁
+## 8. 验证补丁
 
 使用全新的原始 ROM 应用补丁：
 

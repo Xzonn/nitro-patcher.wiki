@@ -56,7 +56,7 @@ preprocessing/<原始ROM的MD5>.xdelta
 
 MD5 不匹配时，结果状态为 `MD5_MISMATCH`，但工具仍会生成 ROM。使用者必须检查状态。
 
-## 补丁 metadata
+## 补丁元数据
 
 根目录可包含以下 `metadata.json`：
 
@@ -72,6 +72,10 @@ MD5 不匹配时，结果状态为 `MD5_MISMATCH`，但工具仍会生成 ROM。
 ```
 
 缺失或格式错误的字段会被忽略，其他格式正确的字段仍会返回。
+
+## 补丁说明
+
+根目录可包含 UTF-8 编码的 `README.md` 或 `README.txt`。CLI 会渲染 Markdown 或显示纯文本；两个文件同时存在时优先使用 `README.md`。
 
 ## ZIP 格式和资源限制
 

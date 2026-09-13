@@ -73,6 +73,10 @@ The root can contain the following `metadata.json`:
 
 Missing or incorrectly formatted fields are ignored; other valid fields are still returned.
 
+## Patch Instructions
+
+The root can contain a UTF-8 encoded `README.md` or `README.txt`. The CLI renders Markdown or displays plain text; `README.md` takes priority if both files are present.
+
 ## ZIP Format and Resource Limits
 
 Patch packages support regular single-disk ZIP archives with either Store or Deflate compression. The following formats are not supported:

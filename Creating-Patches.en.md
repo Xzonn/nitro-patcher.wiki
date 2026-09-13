@@ -79,15 +79,20 @@ You can create `metadata.json` at the root of the patch directory:
 
 `id` uniquely identifies the patch. Different versions of the same patch should use the same `id`. The five text fields should be strings, and `isBeta` should be a boolean. Missing or incorrectly formatted fields are ignored individually without affecting other valid fields. `metadata.json` is optional.
 
-## 6. Create the Archive
+## 6. Add Patch Instructions
 
-Compress the contents of the patch directory into a regular ZIP file. Items such as `md5.txt`, `metadata.json`, and `data` must be located directly at the root of the archive, without an additional outer `patch` directory.
+You can add a UTF-8 encoded `README.md` or `README.txt` at the root of the patch directory. The CLI displays this file after applying the patch; `README.md` is rendered for the terminal. If both files are present, `README.md` takes priority.
+
+## 7. Create the Archive
+
+Compress the contents of the patch directory into a regular ZIP file. Items such as `md5.txt`, `metadata.json`, `README.md`, and `data` must be located directly at the root of the archive, without an additional outer `patch` directory.
 
 Correct:
 
 ```text
 patch.xzp
 ├── metadata.json
+├── README.md
 ├── md5.txt
 └── data/
     └── message/message.dat
@@ -99,13 +104,14 @@ Incorrect:
 patch.xzp
 └── patch/
     ├── metadata.json
+    ├── README.md
     ├── md5.txt
     └── data/
 ```
 
 The patch package can use the `.zip` or `.xzp` extension. Use a regular ZIP archive with either Store or Deflate compression; do not use encryption, split archives, or ZIP64.
 
-## 7. Verify the Patch
+## 8. Verify the Patch
 
 Apply the patch to a fresh copy of the original ROM:
 

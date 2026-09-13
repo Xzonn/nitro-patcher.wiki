@@ -28,6 +28,17 @@ nitro-patcher original.nds patch.xzp patched.nds
 默认输出示例：
 
 ```text
+补丁元数据：
+作者：补丁作者
+名称：补丁名称
+主页：https://example.com/patch
+版本：1.0.0（测试版）
+
+补丁说明：
+使用说明
+
+请先备份存档。
+
 SUCCESS
 
 原始 ROM 的 MD5：0123456789abcdef0123456789abcdef
@@ -46,9 +57,21 @@ npx nitro-patcher --json original.nds patch.xzp patched.nds
 {
   "returnValue": "SUCCESS",
   "inputMd5": "0123456789abcdef0123456789abcdef",
-  "outputMd5": "fedcba9876543210fedcba9876543210"
+  "outputMd5": "fedcba9876543210fedcba9876543210",
+  "metadata": {
+    "id": "example-patch",
+    "name": "补丁名称",
+    "version": "1.0.0",
+    "isBeta": true
+  },
+  "readme": {
+    "format": "markdown",
+    "content": "# 使用说明\n\n请先备份存档。"
+  }
 }
 ```
+
+默认模式会显示面向用户的元数据，但不显示内部使用的 `id`。如果 `isBeta` 为 `true`，版本号后会附加“（测试版）”。CLI 还会渲染 `README.md` 或直接显示 `README.txt`。`--json` 模式会为程序保留全部原始元数据字段和 README 内容；补丁包没有对应文件时，其值为 `null`。
 
 `returnValue` 有两种可能：
 

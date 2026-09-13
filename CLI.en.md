@@ -28,6 +28,17 @@ The output path cannot be the same as the original ROM or the patch package. It 
 Example default output:
 
 ```text
+补丁元数据：
+作者：Patch author
+名称：Patch name
+主页：https://example.com/patch
+版本：1.0.0（测试版）
+
+补丁说明：
+Instructions
+
+Back up your save data first.
+
 SUCCESS
 
 原始 ROM 的 MD5：0123456789abcdef0123456789abcdef
@@ -46,9 +57,21 @@ Example output:
 {
   "returnValue": "SUCCESS",
   "inputMd5": "0123456789abcdef0123456789abcdef",
-  "outputMd5": "fedcba9876543210fedcba9876543210"
+  "outputMd5": "fedcba9876543210fedcba9876543210",
+  "metadata": {
+    "id": "example-patch",
+    "name": "Patch name",
+    "version": "1.0.0",
+    "isBeta": true
+  },
+  "readme": {
+    "format": "markdown",
+    "content": "# Instructions\n\nBack up your save data first."
+  }
 }
 ```
+
+In the default mode, user-facing metadata is displayed without the internal `id`. If `isBeta` is `true`, “（测试版）” is appended to the version. The CLI also renders `README.md` or displays `README.txt` as plain text. In `--json` mode, all raw metadata fields and README content are retained for programs; the value is `null` when the corresponding file is not present in the patch package.
 
 `returnValue` has two possible values:
 
@@ -61,4 +84,3 @@ Example output:
 npx nitro-patcher --help
 npx nitro-patcher --version
 ```
-
