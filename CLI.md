@@ -15,6 +15,20 @@ npm install --global nitro-patcher
 nitro-patcher original.nds patch.xzp patched.nds
 ```
 
+也可以使用命名参数：
+
+```sh
+npx nitro-patcher --input original.nds --patch patch.xzp --output patched.nds
+```
+
+也可以使用对应的短参数：
+
+```sh
+npx nitro-patcher -i original.nds -p patch.xzp -o patched.nds
+```
+
+`-i`、`-p`、`-o` 分别对应 `--input`、`--patch`、`--output`。命名参数和位置参数不能混用。
+
 三个位置参数依次是：
 
 1. 未修改的原始 ROM。
@@ -29,6 +43,18 @@ nitro-patcher original.nds patch.xzp patched.nds
 
 ```sh
 npx nitro-patcher --dry-run original.nds patch.xzp
+```
+
+对应的命名参数写法是：
+
+```sh
+npx nitro-patcher --dry-run --input original.nds --patch patch.xzp
+```
+
+短参数写法：
+
+```sh
+npx nitro-patcher --dry-run -i original.nds -p patch.xzp
 ```
 
 试运行也可以保留第三个输出参数，但该文件不会被创建或修改。与 `--json` 同时使用时，输出中会包含 `"dryRun": true`。
@@ -81,7 +107,7 @@ npx nitro-patcher --json original.nds patch.xzp patched.nds
 }
 ```
 
-默认模式会显示面向用户的元数据，但不显示内部使用的 `id`。如果 `isBeta` 为 `true`，版本号后会附加“（测试版）”。CLI 还会渲染 `README.md` 或直接显示 `README.txt`。`--json` 模式会为程序保留全部原始元数据字段和 README 内容；补丁包没有对应文件时，其值为 `null`。
+默认模式会显示面向用户的元数据，还会渲染 `README.md` 或直接显示 `README.txt`。`--json` 模式会为程序保留全部原始元数据字段和 README 内容；补丁包没有对应文件时，其值为 `null`。
 
 `returnValue` 有两种可能：
 

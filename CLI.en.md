@@ -15,6 +15,20 @@ npm install --global nitro-patcher
 nitro-patcher original.nds patch.xzp patched.nds
 ```
 
+You can also use named options:
+
+```sh
+npx nitro-patcher --input original.nds --patch patch.xzp --output patched.nds
+```
+
+The corresponding short options are also supported:
+
+```sh
+npx nitro-patcher -i original.nds -p patch.xzp -o patched.nds
+```
+
+`-i`, `-p`, and `-o` correspond to `--input`, `--patch`, and `--output`, respectively. Named options and positional arguments cannot be mixed.
+
 The three positional arguments are, in order:
 
 1. The unmodified original ROM.
@@ -29,6 +43,18 @@ Use `--dry-run` to execute the complete patch process and calculate the result w
 
 ```sh
 npx nitro-patcher --dry-run original.nds patch.xzp
+```
+
+The equivalent named-option form is:
+
+```sh
+npx nitro-patcher --dry-run --input original.nds --patch patch.xzp
+```
+
+Using short options:
+
+```sh
+npx nitro-patcher --dry-run -i original.nds -p patch.xzp
 ```
 
 You can also keep the third output argument during a dry run, but that file will not be created or modified. When combined with `--json`, the output includes `"dryRun": true`.
@@ -81,7 +107,7 @@ Example output:
 }
 ```
 
-In the default mode, user-facing metadata is displayed without the internal `id`. If `isBeta` is `true`, “（测试版）” is appended to the version. The CLI also renders `README.md` or displays `README.txt` as plain text. In `--json` mode, all raw metadata fields and README content are retained for programs; the value is `null` when the corresponding file is not present in the patch package.
+In the default mode, user-facing metadata is displayed. The CLI also renders `README.md` or displays `README.txt` as plain text. In `--json` mode, all raw metadata fields and README content are retained for programs; the value is `null` when the corresponding file is not present in the patch package.
 
 `returnValue` has two possible values:
 
