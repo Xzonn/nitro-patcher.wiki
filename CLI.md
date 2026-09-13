@@ -19,9 +19,19 @@ nitro-patcher original.nds patch.xzp patched.nds
 
 1. 未修改的原始 ROM。
 2. ZIP 格式的补丁包。扩展名可以是 `.zip` 或 `.xzp`。
-3. 要生成的 ROM。
+3. 要生成的 ROM。使用 `--dry-run` 时可以省略。
 
 输出路径不能与原始 ROM 或补丁包相同。建议始终输出到新文件，并保留原始 ROM。
+
+## 试运行
+
+使用 `--dry-run` 可以完整执行补丁流程并计算结果，但不会写入输出 ROM：
+
+```sh
+npx nitro-patcher --dry-run original.nds patch.xzp
+```
+
+试运行也可以保留第三个输出参数，但该文件不会被创建或修改。与 `--json` 同时使用时，输出中会包含 `"dryRun": true`。
 
 ## 查看处理结果
 

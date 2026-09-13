@@ -19,9 +19,19 @@ The three positional arguments are, in order:
 
 1. The unmodified original ROM.
 2. A ZIP-format patch package. Its extension can be `.zip` or `.xzp`.
-3. The ROM to generate.
+3. The ROM to generate. This can be omitted when using `--dry-run`.
 
 The output path cannot be the same as the original ROM or the patch package. It is recommended that you always output to a new file and keep the original ROM.
+
+## Dry Run
+
+Use `--dry-run` to execute the complete patch process and calculate the result without writing an output ROM:
+
+```sh
+npx nitro-patcher --dry-run original.nds patch.xzp
+```
+
+You can also keep the third output argument during a dry run, but that file will not be created or modified. When combined with `--json`, the output includes `"dryRun": true`.
 
 ## Check the Result
 
