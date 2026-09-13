@@ -1,0 +1,118 @@
+# Create a Patch Package
+
+A patch package is essentially a ZIP file. The simplest patch only needs to place the modified files in the ZIP according to their paths in the ROM. When the patch is applied, files with matching names replace the original files in the ROM.
+
+## 1. Prepare the Original and Modified ROMs
+
+Keep an unmodified copy of the original ROM, for example:
+
+```text
+original.nds
+modified.nds
+```
+
+Do not overwrite the original ROM directly, and do not put any ROM files into the final patch package.
+
+## 2. Unpack Both ROMs
+
+You can use `ndstool` to extract the files. Run the following commands in the `original` and `modified` directories, respectively:
+
+```sh
+ndstool -x ../original.nds -9 arm9.bin -7 arm7.bin -y9 overarm9.bin -y7 overarm7.bin -d data -y overlay -t banner.bin -h header.bin
+```
+
+```sh
+ndstool -x ../modified.nds -9 arm9.bin -7 arm7.bin -y9 overarm9.bin -y7 overarm7.bin -d data -y overlay -t banner.bin -h header.bin
+```
+
+`ndstool` is used only for unpacking here. The final ROM should be generated from the original ROM and the patch package using `nitro-patcher`.
+
+## 3. Collect the Changed Files
+
+Create a patch directory, copy only the files that have changed, and preserve their relative paths from the unpacked directory. For example:
+
+```text
+patch/
+├── arm9.bin
+├── banner.bin
+├── data/
+│   ├── message/message.dat
+│   └── ui/title.bin
+└── overlay/
+    └── overlay_0003.bin
+```
+
+If only `data/message/message.dat` was modified, the patch package only needs to contain that file; unchanged files do not need to be included.
+
+A patch can only replace files that already exist in the ROM. It cannot add or delete NitroFS files. Ordinary files in the patch package that do not match a ROM path are ignored.
+
+## 4. Add an MD5 Check for the Original ROM
+
+It is recommended that you create `md5.txt` at the root of the patch directory and put the MD5 of each compatible original ROM on a separate line:
+
+```text
+# Japanese version 1.0
+0123456789abcdef0123456789abcdef
+
+# Japanese version 1.1
+fedcba9876543210fedcba9876543210
+```
+
+Blank lines and lines beginning with `#` are ignored. Each valid checksum must contain exactly 32 hexadecimal characters.
+
+If `md5.txt` is not provided, the ROM's hash will not be checked, so publicly released patches should generally provide it.
+
+## 5. Add Patch Information
+
+You can create `metadata.json` at the root of the patch directory:
+
+```json
+{
+  "author": "Patch author or localization team",
+  "name": "Patch name",
+  "homepage": "https://example.com/patch",
+  "version": "1.0.0",
+  "isBeta": false
+}
+```
+
+The four text fields must be strings, and `isBeta` must be a boolean. `metadata.json` is optional.
+
+## 6. Create the Archive
+
+Compress the contents of the patch directory into a regular ZIP file. Items such as `md5.txt`, `metadata.json`, and `data` must be located directly at the root of the archive, without an additional outer `patch` directory.
+
+Correct:
+
+```text
+patch.xzp
+├── metadata.json
+├── md5.txt
+└── data/
+    └── message/message.dat
+```
+
+Incorrect:
+
+```text
+patch.xzp
+└── patch/
+    ├── metadata.json
+    ├── md5.txt
+    └── data/
+```
+
+The patch package can use the `.zip` or `.xzp` extension. Use a regular ZIP archive with either Store or Deflate compression; do not use encryption, split archives, or ZIP64.
+
+## 7. Verify the Patch
+
+Apply the patch to a fresh copy of the original ROM:
+
+```sh
+npx nitro-patcher --json original.nds patch.xzp test-output.nds
+```
+
+Confirm that it returns `SUCCESS`, and record the input and output MD5 values.
+
+After confirming that everything is correct, you can publish the `.xzp` patch package and its documentation.
+

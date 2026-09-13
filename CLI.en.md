@@ -1,0 +1,64 @@
+# Patch a ROM Using the CLI
+
+## Installation
+
+You can run it directly through `npx`:
+
+```sh
+npx nitro-patcher original.nds patch.xzp patched.nds
+```
+
+You can also install it globally before use:
+
+```sh
+npm install --global nitro-patcher
+nitro-patcher original.nds patch.xzp patched.nds
+```
+
+The three positional arguments are, in order:
+
+1. The unmodified original ROM.
+2. A ZIP-format patch package. Its extension can be `.zip` or `.xzp`.
+3. The ROM to generate.
+
+The output path cannot be the same as the original ROM or the patch package. It is recommended that you always output to a new file and keep the original ROM.
+
+## Check the Result
+
+Example default output:
+
+```text
+SUCCESS
+
+原始 ROM 的 MD5：0123456789abcdef0123456789abcdef
+生成 ROM 的 MD5：fedcba9876543210fedcba9876543210
+```
+
+Automation scripts can use `--json`:
+
+```sh
+npx nitro-patcher --json original.nds patch.xzp patched.nds
+```
+
+Example output:
+
+```json
+{
+  "returnValue": "SUCCESS",
+  "inputMd5": "0123456789abcdef0123456789abcdef",
+  "outputMd5": "fedcba9876543210fedcba9876543210"
+}
+```
+
+`returnValue` has two possible values:
+
+- `SUCCESS`: The original ROM's MD5 matches the requirements in the patch package, or the patch package does not provide `md5.txt`.
+- `MD5_MISMATCH`: The original ROM's MD5 is not in `md5.txt`. The tool will still generate an output ROM, so do not treat this result as a success. Try again with the ROM version specified by the patch creator.
+
+## Other Options
+
+```sh
+npx nitro-patcher --help
+npx nitro-patcher --version
+```
+
