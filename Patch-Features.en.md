@@ -10,7 +10,7 @@ Supported paths include:
 - ARM9 and ARM7 overlay files, such as `overlay/overlay_0003.bin` and `overlay/overlay7_0003.bin`.
 - System files such as `arm9.bin`, `arm7.bin`, `banner.bin`, `header.bin`, `fnt.bin`, `overarm9.bin`, and `overarm7.bin`.
 
-The tool rebuilds ROM file offsets, the FAT, required checksums, and padding. It does not support adding or deleting NitroFS files, or changing the number of overlay files. Replacements for `fnt.bin`, overlay tables, or other system structures must still preserve the structural constraints of the original ROM.
+The tool rebuilds ROM file offsets, the FAT, required checksums, and padding. Format 2 supports adding files under `data/`. Deleting NitroFS files and changing the overlay file count are unsupported. Replacements for `fnt.bin`, overlay tables, or other system structures must still preserve the structural constraints of the original ROM.
 
 When replacing `header.bin`, only its game title and game code are currently used; other header fields are maintained by the tool based on the rebuilt result.
 
@@ -38,6 +38,16 @@ You must use `-S none` to disable Xdelta secondary compression. The patch reader
 
 If a patch package contains both a complete replacement and an Xdelta patch for the same file, the patch under `xdelta/` takes priority.
 
+## Add NitroFS Files
+
+Set `"formatVersion": 2` in `metadata.json`. Missing targets under `data/` create files and any missing parent directories. Missing targets under `xdelta/data/` use empty content as the delta source. Zero-length files are supported. ZIP directory records do not independently create empty directories.
+
+Path matching remains case-insensitive. New names use the selected patch member's spelling; duplicate members use the final entry. Existing names retain their original encoded bytes. New names must be exactly representable in Shift_JIS and contain 1 to 127 encoded bytes per component. Empty components, `.`, `..`, NUL, and file/directory conflicts cause errors.
+
+Actual additions sort names by encoded bytes, regenerate the FNT, assign file IDs, and expand the FAT. Overlay file IDs are updated and unnamed FAT data is preserved. Game code or data referencing file IDs directly must use the final IDs. Format 2 retains existing serialization behavior when only replacing existing files. Combining additions with a direct or Xdelta replacement of `fnt.bin` causes an error.
+
+Format 1 continues to ignore missing targets. Older released tools may ignore format 2 additions and report success; require a tool supporting format 2 when distributing these packages.
+
 ## Whole-ROM Preprocessing Patches
 
 If several original ROM versions need to be normalized to the same intermediate version first, add:
@@ -62,6 +72,7 @@ The root can contain the following `metadata.json`:
 
 ```json
 {
+  "formatVersion": 2,
   "id": "example-patch",
   "author": "Patch author or localization team",
   "name": "Patch name",
@@ -71,7 +82,9 @@ The root can contain the following `metadata.json`:
 }
 ```
 
-Missing or incorrectly formatted fields are ignored; other valid fields are still returned.
+`formatVersion` identifies the XZP format independently of the patch release's `version`. Missing metadata or a missing field selects format 1. Integers `1` and `2` select the corresponding format. Explicit values must be positive safe integers; other positive integers identify unsupported versions. Invalid fields and unsupported versions stop execution before preprocessing and ROM parsing.
+
+Invalid UTF-8, damaged JSON, and invalid root values retain the existing warning behavior and are treated as absent metadata. Missing display fields are silently ignored; incorrectly formatted display fields produce a warning and are ignored. Other valid display fields are still returned.
 
 ## Patch Instructions
 

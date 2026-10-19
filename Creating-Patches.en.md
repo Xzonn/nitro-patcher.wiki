@@ -44,7 +44,7 @@ patch/
 
 If only `data/message/message.dat` was modified, the patch package only needs to contain that file; unchanged files do not need to be included.
 
-A patch can only replace files that already exist in the ROM. It cannot add or delete NitroFS files. Ordinary files in the patch package that do not match a ROM path are ignored.
+Set `"formatVersion": 2` in `metadata.json` to add files under `data/`, including missing parent directories. Omitting this field or setting it to `1` replaces existing files and ignores ordinary members without a matching ROM path. Deleting files and changing the overlay file count are unsupported.
 
 ## 4. Add an MD5 Check for the Original ROM
 
@@ -68,6 +68,7 @@ You can create `metadata.json` at the root of the patch directory:
 
 ```json
 {
+  "formatVersion": 2,
   "id": "example-patch",
   "author": "Patch author or localization team",
   "name": "Patch name",
@@ -77,7 +78,13 @@ You can create `metadata.json` at the root of the patch directory:
 }
 ```
 
-`id` uniquely identifies the patch. Different versions of the same patch should use the same `id`. The five text fields should be strings, and `isBeta` should be a boolean. Missing or incorrectly formatted fields are ignored individually without affecting other valid fields. `metadata.json` is optional.
+`formatVersion` identifies the XZP package format independently of the patch release's `version`. Supported values are integers `1` and `2`; an omitted field selects format 1. Explicitly invalid values and unsupported versions stop patch application. Undecodable metadata, damaged JSON, or an invalid root value is treated as absent metadata and selects format 1.
+
+`id` uniquely identifies the patch. Different versions of the same patch should use the same `id`. The five text fields should be strings, and `isBeta` should be a boolean. Missing display fields are silently ignored; incorrectly formatted display fields produce a warning and are ignored. Other valid fields are unaffected. `metadata.json` is optional.
+
+New names must be exactly representable in Shift_JIS and occupy at most 127 encoded bytes per component. Existing path capitalization is retained; new names use the selected patch member's capitalization. Adding files regenerates the FNT and assigns file IDs. Game code or data that references file IDs directly must use the output ROM's IDs. Format 2 uses the existing serialization behavior when only replacing existing files.
+
+Adding files cannot be combined with a direct or Xdelta replacement of `fnt.bin`. Require a tool supporting format 2 when distributing these patches: older released tools may ignore additions and report success.
 
 ## 6. Add Patch Instructions
 
