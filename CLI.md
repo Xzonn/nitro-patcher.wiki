@@ -116,6 +116,15 @@ npx nitro-patcher --json original.nds patch.xzp patched.nds
 
 ## 其他参数
 
+使用完整模式提取和检查 DSi 增强 ROM：
+
+```sh
+npx nitro-patcher extract --input original.nds --output extracted --dsi-mode complete
+npx nitro-patcher inspect --input original.nds --json --dsi-mode complete
+```
+
+完整提取包含 `arm9i.bin` 和 `arm7i.bin`；完整检查的 JSON 增加 `dsi` 校验结果。省略 `--dsi-mode` 时使用 `legacy`。应用补丁的 DSi 模式由 `metadata.json.formatVersion` 决定，`patch` 不接受该参数。格式 2 的 DSi 补丁 JSON 同样返回 `dsi`；格式 1 和普通 NDS 补丁保留原有结果字段。
+
 ```sh
 npx nitro-patcher --help
 npx nitro-patcher --version

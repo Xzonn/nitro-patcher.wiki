@@ -27,6 +27,15 @@ ndstool -x ../modified.nds -9 arm9.bin -7 arm7.bin -y9 overarm9.bin -y7 overarm7
 
 `ndstool` 在这里仅用于解包。最终 ROM 应使用 `nitro-patcher` 从原始 ROM 和补丁包生成。
 
+DSi 增强 ROM 使用完整提取模式，取得去除 Modcrypt 后的 ARM9i/ARM7i：
+
+```sh
+npx nitro-patcher extract --input original.nds --output original --dsi-mode complete
+npx nitro-patcher extract --input modified.nds --output modified --dsi-mode complete
+```
+
+对应补丁必须设置 `"formatVersion": 2`。修改后的头部应保留完整的 DSi 语义字段；缺少 DSi 数据的旧汉化 ROM 需要以完整同版本原版为基础制作修改内容。
+
 ## 3. 收集发生变化的文件
 
 新建一个补丁目录，只复制发生变化的文件，并保持它们在解包目录中的相对路径。例如：

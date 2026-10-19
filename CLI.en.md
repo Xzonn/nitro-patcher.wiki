@@ -116,6 +116,15 @@ In the default mode, user-facing metadata is displayed. The CLI also renders `RE
 
 ## Other Options
 
+Extract and inspect DSi-enhanced ROMs in complete mode:
+
+```sh
+npx nitro-patcher extract --input original.nds --output extracted --dsi-mode complete
+npx nitro-patcher inspect --input original.nds --json --dsi-mode complete
+```
+
+Complete extraction includes `arm9i.bin` and `arm7i.bin`. Complete inspection adds `dsi` verification results to JSON output. Omitting `--dsi-mode` selects `legacy`. Patching selects its mode from `metadata.json.formatVersion`; `patch` does not accept this option. Format 2 DSi patch JSON also includes `dsi`. Format 1 and ordinary NDS patch results retain their existing fields.
+
 ```sh
 npx nitro-patcher --help
 npx nitro-patcher --version

@@ -12,7 +12,15 @@ Supported paths include:
 
 The tool rebuilds ROM file offsets, the FAT, required checksums, and padding. Format 2 supports adding files under `data/`. Deleting NitroFS files and changing the overlay file count are unsupported. Replacements for `fnt.bin`, overlay tables, or other system structures must still preserve the structural constraints of the original ROM.
 
-When replacing `header.bin`, only its game title and game code are currently used; other header fields are maintained by the tool based on the rebuilt result.
+Format 1 and ordinary NDS header replacements use the game title and game code. Format 2 DSi-enhanced replacements also use semantic fields such as load addresses, entry points, MBK, SCFG, permissions, region, Title ID, and program parameters. Physical offsets, lengths, digests, and CRCs are calculated from the output.
+
+## DSi-enhanced ROMs
+
+Format 2 handles ARM9i/ARM7i, Modcrypt, program and overlay HMACs, sector digests, and block digests. Root `arm9i.bin` and `arm7i.bin` files and their `xdelta/` counterparts contain programs with Modcrypt removed, using the header-declared logical length. They do not consume NitroFS file IDs. An originally empty program uses an empty Xdelta source.
+
+An unchanged ROM retains its original bytes. Modified contents retain their positions when they fit; affected regions are replanned otherwise. Legally omitted digest tables and Modcrypt stay omitted. Missing programs, contradictory fields, and ambiguous encryption states terminate processing. Replacement headers cannot clear existing DSi program descriptions or change the title type. DSi-exclusive cartridges and DSiWare are unsupported.
+
+Format 2 DSi results include `dsi`, with independent `valid`, `invalid`, and `not-applicable` states for program HMACs, Banner HMAC, digest trees, and signatures. Output preserves the original signature bytes. Changes to signed header contents invalidate the official RSA signature. Data integrity and official firmware boot acceptance are separate checks. Format 1 retains legacy DSi saving behavior.
 
 ## Xdelta Patches for Individual Files
 

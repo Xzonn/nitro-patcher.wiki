@@ -27,6 +27,15 @@ ndstool -x ../modified.nds -9 arm9.bin -7 arm7.bin -y9 overarm9.bin -y7 overarm7
 
 `ndstool` is used only for unpacking here. The final ROM should be generated from the original ROM and the patch package using `nitro-patcher`.
 
+Use complete extraction for DSi-enhanced ROMs to obtain ARM9i/ARM7i with Modcrypt removed:
+
+```sh
+npx nitro-patcher extract --input original.nds --output original --dsi-mode complete
+npx nitro-patcher extract --input modified.nds --output modified --dsi-mode complete
+```
+
+These patches require `"formatVersion": 2`. A modified header must retain complete DSi semantic fields. Translations whose ROMs lack DSi data require a complete original of the same revision as the base for their changes.
+
 ## 3. Collect the Changed Files
 
 Create a patch directory, copy only the files that have changed, and preserve their relative paths from the unpacked directory. For example:
