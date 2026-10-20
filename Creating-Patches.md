@@ -61,7 +61,7 @@ patch/
 
 文件内容和表格均可使用对应的 `xdelta/` 成员；新增文件或原 ROM 中不存在的表格以空文件作为差分源。工具自动扩展表格和 FAT，更新表格大小、文件编号及引用。新增 overlay 时应省略 `fnt.bin`，由工具根据最终文件布局生成。
 
-DSi 增强 ROM 的带签名标记 ARM9 overlay 数量发生变化时，需要一并提供配套的 `arm9.bin` 或 `xdelta/arm9.bin`，其内部 overlay 摘要表布局由该 ARM9 提供。此类补丁应要求使用 `nitro-patcher` 1.0.0 或更新版本。完整规则见[新增 overlay](Patch-Features.md#新增-overlay)。
+DSi 增强 ROM 的带签名标记 ARM9 overlay 数量发生变化时，需要一并提供配套的 `arm9.bin` 或 `xdelta/arm9.bin`，其内部 overlay 摘要表布局由该 ARM9 提供。此类补丁应要求使用 `nitro-patcher` 1.0.0 或更新版本。完整规则见[新增 overlay](Patch-Features#新增-overlay)。
 
 ## 4. 添加原始 ROM 的 MD5 校验
 

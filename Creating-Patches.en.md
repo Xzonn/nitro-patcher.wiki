@@ -61,7 +61,7 @@ For a new ARM9 overlay such as `overlay/overlay_0344.bin`, include the modified 
 
 Both files and tables can use corresponding `xdelta/` members. New files and tables absent from the original ROM use an empty delta source. The tool expands the tables and FAT and updates table sizes, file IDs, and references. Omit `fnt.bin` when adding overlays so the tool can generate it for the final file layout.
 
-For DSi-enhanced ROMs, changing the number of signed ARM9 overlays requires a matching `arm9.bin` or `xdelta/arm9.bin`, which supplies the internal overlay digest table layout. Require `nitro-patcher` 1.0.0 or later for these patches. See [Add Overlays](Patch-Features.en.md#add-overlays) for the complete rules.
+For DSi-enhanced ROMs, changing the number of signed ARM9 overlays requires a matching `arm9.bin` or `xdelta/arm9.bin`, which supplies the internal overlay digest table layout. Require `nitro-patcher` 1.0.0 or later for these patches. See [Add Overlays](Patch-Features.en#add-overlays) for the complete rules.
 
 ## 4. Add an MD5 Check for the Original ROM
 

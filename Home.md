@@ -4,9 +4,9 @@
 
 运行环境为 Node.js 22 或更高版本。
 
-- [使用 CLI 给 ROM 打补丁](CLI.md)
-- [创建补丁包](Creating-Patches.md)
-- [补丁包支持的功能](Patch-Features.md)
+- [使用 CLI 给 ROM 打补丁](CLI)
+- [创建补丁包](Creating-Patches)
+- [补丁包支持的功能](Patch-Features)
 
 ## English Version
 
@@ -16,6 +16,6 @@
 
 Node.js 22 or later is required.
 
-- [Patch a ROM using the CLI](CLI.en.md)
-- [Create a patch package](Creating-Patches.en.md)
-- [Supported patch package features](Patch-Features.en.md)
+- [Patch a ROM using the CLI](CLI.en)
+- [Create a patch package](Creating-Patches.en)
+- [Supported patch package features](Patch-Features.en)
