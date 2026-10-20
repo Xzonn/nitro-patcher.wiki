@@ -7,16 +7,16 @@
 支持的路径包括：
 
 - NitroFS 文件，例如 `data/message/message.dat`。
-- ARM9 和 ARM7 覆盖文件，例如 `overlay/overlay_0003.bin` 和 `overlay/overlay7_0003.bin`。
+- ARM9 和 ARM7 overlay 文件，例如 `overlay/overlay_0003.bin` 和 `overlay/overlay7_0003.bin`。
 - `arm9.bin`、`arm7.bin`、`banner.bin`、`header.bin`、`fnt.bin`、`overarm9.bin` 和 `overarm7.bin` 等系统文件。
 
-工具会重建 ROM 的文件偏移、FAT、必要的校验值和填充。格式 2 支持在 `data/` 下新增文件，删除 NitroFS 文件和改变覆盖文件数量不受支持。替换 `fnt.bin`、覆盖表或其他系统结构时，仍需保持原 ROM 的结构约束。
+工具会重建 ROM 的文件偏移、FAT、必要的校验值和填充。格式 2 支持在 `data/` 下新增文件，以及新增 ARM9、ARM7 overlay 并扩展对应的 overlay 表。删除 NitroFS 文件和 overlay 不受支持。替换 `fnt.bin`、overlay 表或其他系统结构时，仍需保持相应的结构约束。
 
 格式 1 和普通 NDS 替换 `header.bin` 时只采用游戏标题和游戏代码。格式 2 的 DSi 增强 ROM 同时采用装载地址、入口、MBK、SCFG、权限、区域、Title ID 和程序参数等语义字段；物理偏移、长度、摘要及 CRC 根据输出重新计算。
 
 ## DSi 增强 ROM
 
-格式 2 完整处理 DSi 增强卡带的 ARM9i/ARM7i、Modcrypt、程序与覆盖模块 HMAC、扇区摘要和块摘要。根目录的 `arm9i.bin`、`arm7i.bin` 及对应的 `xdelta/` 成员表示去除 Modcrypt 后的程序，长度采用头部声明的逻辑长度。它们不占用 NitroFS 文件编号。合法空程序的 Xdelta 来源为空。
+格式 2 完整处理 DSi 增强卡带的 ARM9i/ARM7i、Modcrypt、程序与 overlay HMAC、扇区摘要和块摘要。根目录的 `arm9i.bin`、`arm7i.bin` 及对应的 `xdelta/` 成员表示去除 Modcrypt 后的程序，长度采用头部声明的逻辑长度。它们不占用 NitroFS 文件编号。合法空程序的 Xdelta 来源为空。
 
 没有有效修改时保留原始 ROM 字节；发生修改时，原位置容纳得下的内容沿用原位置，其他情况重新规划受影响的区域。合法省略的摘要表和 Modcrypt 保持省略，缺失的程序数据、矛盾的字段及无法确定的加密状态会终止处理。替换头部不能清空现有 DSi 程序描述或改变标题类型。DSi 独占卡带和 DSiWare 不受支持。
 
@@ -52,9 +52,24 @@ xdelta3 -e -S none -s original/data/archive/large.bin modified/data/archive/larg
 
 路径匹配继续不区分大小写。新增名称采用优先选中的补丁成员名称，重复成员采用最后一项；已有名称及其原始编码字节保持不变。新名称必须能用 Shift_JIS 完整表示，每个组件编码后为 1 至 127 字节。空组件、`.`、`..`、NUL 和文件与目录重名冲突会报错。
 
-实际新增文件时，工具按名称编码字节排序，重新生成 FNT、分配文件编号并扩充 FAT，同时更新覆盖表的文件编号并保留无名 FAT 数据。游戏直接引用文件编号的代码或数据需要使用最终编号。仅替换已有文件时，格式 2 沿用现有序列化流程。新增文件与 `fnt.bin` 的完整替换或 Xdelta 替换同时出现时会报错。
+实际新增文件时，工具按名称编码字节排序，重新生成 FNT、分配文件编号并扩充 FAT，同时更新 overlay 表的文件编号并保留无名 FAT 数据。游戏直接引用文件编号的代码或数据需要使用最终编号。仅替换已有文件时，格式 2 沿用现有序列化流程。新增文件与 `fnt.bin` 的完整替换或 Xdelta 替换同时出现时会报错。
 
 格式 1 继续忽略不存在的目标。已发布的旧工具可能忽略格式 2 补丁中的新增文件并返回成功，发布时应明确要求使用支持格式 2 的工具。
+
+## 新增 overlay
+
+使用 `nitro-patcher` 1.0.0 或更新版本，并在 `metadata.json` 中设置 `"formatVersion": 2`。新增 overlay 需要同时提供文件内容和对应 overlay 表中的记录：
+
+- ARM9 使用 `overlay/overlay_0344.bin` 这样的路径，对应根目录的 `overarm9.bin`。
+- ARM7 使用 `overlay/overlay7_0003.bin` 这样的路径，对应根目录的 `overarm7.bin`。
+
+文件名中的数字为十进制 overlay ID，不足四位时在左侧补零。表格必须保留原有 overlay ID，并包含新增 ID 的 RAM 地址、RAM 大小、BSS 大小、静态初始化范围及压缩、签名标记。每个 ID 必须有对应文件；重复 ID、缺少文件或删除已有 ID 都会报错。
+
+overlay 文件和 overlay 表均可直接提供完整内容，或使用对应的 `xdelta/` 成员。新增 overlay 的 Xdelta 来源为空；原 ROM 没有对应 overlay 表时，表格的 Xdelta 来源也为空。完整内容与 Xdelta 同时存在时仍优先采用 Xdelta。
+
+工具会扩展 ARM9、ARM7 overlay 表和 FAT，更新头部中的表格偏移及大小，并重新分配文件编号、更新 FNT 和表格中的文件引用。overlay ID 与 FAT 文件编号相互独立；表格提供的文件编号会按输出布局重写。压缩 overlay 的压缩大小字段根据实际文件长度更新。新增 overlay 与 `fnt.bin` 的完整替换或 Xdelta 替换同时出现时会报错。
+
+DSi 增强 ROM 中，带签名标记的 ARM9 overlay 数量发生变化时，补丁必须提供配套的 `arm9.bin` 或 `xdelta/arm9.bin`；ARM9 内部的 overlay 摘要表布局沿用该 ARM9。数量不变时，工具按现有布局更新 overlay HMAC。
 
 ## 整个 ROM 的预处理补丁
 

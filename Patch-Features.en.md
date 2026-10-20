@@ -10,7 +10,7 @@ Supported paths include:
 - ARM9 and ARM7 overlay files, such as `overlay/overlay_0003.bin` and `overlay/overlay7_0003.bin`.
 - System files such as `arm9.bin`, `arm7.bin`, `banner.bin`, `header.bin`, `fnt.bin`, `overarm9.bin`, and `overarm7.bin`.
 
-The tool rebuilds ROM file offsets, the FAT, required checksums, and padding. Format 2 supports adding files under `data/`. Deleting NitroFS files and changing the overlay file count are unsupported. Replacements for `fnt.bin`, overlay tables, or other system structures must still preserve the structural constraints of the original ROM.
+The tool rebuilds ROM file offsets, the FAT, required checksums, and padding. Format 2 supports adding files under `data/` and adding ARM9 or ARM7 overlays with expanded overlay tables. Deleting NitroFS files and overlays is unsupported. Replacements for `fnt.bin`, overlay tables, or other system structures must still preserve their structural constraints.
 
 Format 1 and ordinary NDS header replacements use the game title and game code. Format 2 DSi-enhanced replacements also use semantic fields such as load addresses, entry points, MBK, SCFG, permissions, region, Title ID, and program parameters. Physical offsets, lengths, digests, and CRCs are calculated from the output.
 
@@ -55,6 +55,21 @@ Path matching remains case-insensitive. New names use the selected patch member'
 Actual additions sort names by encoded bytes, regenerate the FNT, assign file IDs, and expand the FAT. Overlay file IDs are updated and unnamed FAT data is preserved. Game code or data referencing file IDs directly must use the final IDs. Format 2 retains existing serialization behavior when only replacing existing files. Combining additions with a direct or Xdelta replacement of `fnt.bin` causes an error.
 
 Format 1 continues to ignore missing targets. Older released tools may ignore format 2 additions and report success; require a tool supporting format 2 when distributing these packages.
+
+## Add Overlays
+
+Use `nitro-patcher` 1.0.0 or later and set `"formatVersion": 2` in `metadata.json`. Adding an overlay requires both its file contents and a matching entry in the corresponding overlay table:
+
+- ARM9 uses paths such as `overlay/overlay_0344.bin`, with root-level `overarm9.bin`.
+- ARM7 uses paths such as `overlay/overlay7_0003.bin`, with root-level `overarm7.bin`.
+
+The filename contains the decimal overlay ID, padded to four digits when shorter. The table must retain existing overlay IDs and supply the new ID's RAM address, RAM size, BSS size, static-initializer range, and compression/signature flags. Every ID requires a corresponding file. Duplicate IDs, missing files, and removal of existing IDs cause errors.
+
+Overlay files and tables can be supplied as complete contents or corresponding `xdelta/` members. New overlays use an empty Xdelta source. A table absent from the original ROM also uses an empty source. Xdelta retains priority when both complete contents and a delta are present.
+
+The tool expands the ARM9/ARM7 overlay tables and FAT, updates table offsets and sizes in the header, reassigns file IDs, and updates the FNT and table file references. Overlay IDs and FAT file IDs are independent; supplied file IDs are rewritten for the output layout. Compressed overlay size fields follow the actual file lengths. Combining overlay additions with a direct or Xdelta replacement of `fnt.bin` causes an error.
+
+For DSi-enhanced ROMs, changing the number of signed ARM9 overlays requires a matching `arm9.bin` or `xdelta/arm9.bin` replacement. The internal overlay digest table layout is taken from that ARM9. When the count is unchanged, the tool updates overlay HMACs using the existing layout.
 
 ## Whole-ROM Preprocessing Patches
 

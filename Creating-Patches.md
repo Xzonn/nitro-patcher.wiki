@@ -53,7 +53,15 @@ patch/
 
 如果只修改了 `data/message/message.dat`，补丁包中就只需要放这个文件；不必加入其他未变化的文件。
 
-在 `metadata.json` 中设置 `"formatVersion": 2` 后，补丁可以在 `data/` 下新增文件，缺失的父目录会自动创建。省略该字段或设置为 `1` 时，补丁仅替换已有文件，找不到对应 ROM 路径的普通文件会被忽略。删除文件和改变覆盖文件数量不受支持。
+在 `metadata.json` 中设置 `"formatVersion": 2` 后，补丁可以在 `data/` 下新增文件，缺失的父目录会自动创建，也可以新增 ARM9、ARM7 overlay。省略该字段或设置为 `1` 时，补丁仅替换已有文件，找不到对应 ROM 路径的普通文件会被忽略。删除 NitroFS 文件和 overlay 不受支持。
+
+### 新增 overlay
+
+新增 `overlay/overlay_0344.bin` 这样的 ARM9 overlay 时，补丁根目录需要同时放入修改后的 `overarm9.bin`；新增 `overlay/overlay7_0003.bin` 这样的 ARM7 overlay 时，需要放入修改后的 `overarm7.bin`。表格须保留已有 overlay ID，并包含新增 overlay 的装载信息和标记。overlay ID 使用十进制，不足四位时在文件名中补零。
+
+文件内容和表格均可使用对应的 `xdelta/` 成员；新增文件或原 ROM 中不存在的表格以空文件作为差分源。工具自动扩展表格和 FAT，更新表格大小、文件编号及引用。新增 overlay 时应省略 `fnt.bin`，由工具根据最终文件布局生成。
+
+DSi 增强 ROM 的带签名标记 ARM9 overlay 数量发生变化时，需要一并提供配套的 `arm9.bin` 或 `xdelta/arm9.bin`，其内部 overlay 摘要表布局由该 ARM9 提供。此类补丁应要求使用 `nitro-patcher` 1.0.0 或更新版本。完整规则见[新增 overlay](Patch-Features.md#新增-overlay)。
 
 ## 4. 添加原始 ROM 的 MD5 校验
 
