@@ -1,4 +1,4 @@
-# 使用 CLI 给 ROM 打补丁
+# 使用 CLI
 
 ## 安装
 
@@ -114,6 +114,42 @@ npx nitro-patcher --json original.nds patch.xzp patched.nds
 - `SUCCESS`：原始 ROM 的 MD5 与补丁包中的要求一致，或者补丁包没有提供 `md5.txt`。
 - `MD5_MISMATCH`：原始 ROM 的 MD5 不在 `md5.txt` 中。工具仍会生成输出 ROM，因此不要把这个结果当作成功；请改用补丁作者指定的 ROM 版本重新操作。
 
+## 创建 XZP 补丁
+
+使用 `nitro-patcher` 1.2.0 或更新版本，从原始 ROM 和修改后的 ROM 自动生成补丁：
+
+```sh
+npx nitro-patcher create --input original.nds --modified modified.nds --output patch.xzp
+```
+
+短参数写法：
+
+```sh
+npx nitro-patcher create -i original.nds -m modified.nds -o patch.xzp
+```
+
+`-m` 对应 `--modified`，指定修改后的 ROM。输出路径不能覆盖原始 ROM 或修改后的 ROM。
+
+创建补丁也支持 `--dry-run` 和 `--json`：
+
+```sh
+npx nitro-patcher create --dry-run --json -i original.nds -m modified.nds
+```
+
+试运行可以省略输出路径；提供输出路径时，该文件不会被创建或修改。JSON 输出示例：
+
+```json
+{
+  "changedFiles": 32,
+  "warnings": [],
+  "dryRun": true
+}
+```
+
+`changedFiles` 表示补丁包含的文件修改数量。默认模式把警告写入标准错误输出；`--json` 模式把警告保存在 `warnings` 数组中。出现 warning 时仍会生成补丁，请查看提示并使用原始 ROM 应用补丁进行检查。
+
+文件内容与 Xdelta 的选择规则，以及补充作者、版本和说明的方法，见[创建补丁包](Creating-Patches#自动创建)。
+
 ## 其他参数
 
 使用完整模式提取和检查 DSi 增强 ROM：
@@ -124,6 +160,8 @@ npx nitro-patcher inspect --input original.nds --json --dsi-mode complete
 ```
 
 完整提取包含 `arm9i.bin` 和 `arm7i.bin`；完整检查的 JSON 增加 `dsi` 校验结果。省略 `--dsi-mode` 时使用 `legacy`。应用补丁的 DSi 模式由 `metadata.json.formatVersion` 决定，`patch` 不接受该参数。格式 2 的 DSi 补丁 JSON 同样返回 `dsi`；格式 1 和普通 NDS 补丁保留原有结果字段。
+
+创建补丁时省略 `--dsi-mode`，由工具根据输入 ROM 自动选择处理模式。
 
 ```sh
 npx nitro-patcher --help
